@@ -10,10 +10,15 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '25'
-      - name: Zbuduj
-        run: mvn -B clean package
+          java-version: '21'
+      - name: Zbuduj pod 1.21.4
+        run: |
+          POM=$(find . -name pom.xml | head -n 1)
+          DIR=$(dirname "$POM")
+          sed -i 's/\[26\.3\.build,)/1.21.4-R0.1-SNAPSHOT/; s/>25</>21</' "$POM"
+          sed -i "s/'26\.3'/'1.21.4'/" "$DIR/src/main/resources/plugin.yml"
+          mvn -B clean package -f "$POM"
       - uses: actions/upload-artifact@v4
         with:
-          name: SylwesterEvent
-          path: target/SylwesterEvent-1.0.jar
+          name: SylwesterEvent-1.21.4
+          path: '**/target/SylwesterEvent-1.0.jar'
